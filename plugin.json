@@ -1,0 +1,499 @@
+{
+  "tesserae_compat": "1.x",
+  "name": "Constellations",
+  "version": "0.1.4",
+  "kind": "widget",
+  "description": "The constellations above you, drawn as a night chart with a card beside it: one constellation picked out in yellow, the Milky Way, the planets and the Moon, plus a zodiac constellation of the day on its own. Computed from a built-in catalogue, so it needs no API key and makes no network call.",
+  "icon": "ph-star-four",
+  "locales": [
+    "en",
+    "de"
+  ],
+  "design": {
+    "palette": "extended"
+  },
+  "supports": {
+    "sizes": [
+      "xs",
+      "sm",
+      "md",
+      "lg"
+    ]
+  },
+  "render": {
+    "needs_network": false
+  },
+  "cell_options": [
+    {
+      "name": "location",
+      "type": "location_search",
+      "label": "Place",
+      "help": "Whose sky to draw. Falls back to the app-level location in Settings when empty.",
+      "default": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "label": "Place name",
+      "placeholder": "Home",
+      "default": "",
+      "help": "The name shown on the card. It fills in from the place you pick; type over it to show another, such as Home for a place entered as coordinates. Leave it empty to use the place's own name."
+    },
+    {
+      "name": "when",
+      "type": "select",
+      "label": "Time",
+      "default": "22",
+      "help": "Now follows the real sky through the night. A fixed hour gives the same view every evening; 10 pm is the default, as on an evening sky chart.",
+      "choices": [
+        {
+          "value": "now",
+          "label": "Now"
+        },
+        {
+          "value": "20",
+          "label": "8 pm tonight"
+        },
+        {
+          "value": "21",
+          "label": "9 pm tonight"
+        },
+        {
+          "value": "22",
+          "label": "10 pm tonight"
+        },
+        {
+          "value": "23",
+          "label": "11 pm tonight"
+        }
+      ]
+    },
+    {
+      "name": "mode",
+      "type": "select",
+      "label": "Show",
+      "default": "sky",
+      "help": "The whole sky picks out the constellation that stands highest. The zodiac view shows one constellation of the zodiac on its own: the one that stands highest, or one you name.",
+      "choices": [
+        {
+          "value": "sky",
+          "label": "The whole sky"
+        },
+        {
+          "value": "sign",
+          "label": "A zodiac constellation"
+        }
+      ]
+    },
+    {
+      "name": "sign",
+      "type": "select",
+      "label": "Zodiac constellation",
+      "default": "auto",
+      "help": "Automatic takes the zodiac constellation that stands highest at the chosen time, which changes about once a month.",
+      "show_if": {
+        "mode": "sign"
+      },
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Automatic: the highest tonight"
+        },
+        {
+          "value": "Ari",
+          "label": "Aries"
+        },
+        {
+          "value": "Tau",
+          "label": "Taurus"
+        },
+        {
+          "value": "Gem",
+          "label": "Gemini"
+        },
+        {
+          "value": "Cnc",
+          "label": "Cancer"
+        },
+        {
+          "value": "Leo",
+          "label": "Leo"
+        },
+        {
+          "value": "Vir",
+          "label": "Virgo"
+        },
+        {
+          "value": "Lib",
+          "label": "Libra"
+        },
+        {
+          "value": "Sco",
+          "label": "Scorpius"
+        },
+        {
+          "value": "Sgr",
+          "label": "Sagittarius"
+        },
+        {
+          "value": "Cap",
+          "label": "Capricornus"
+        },
+        {
+          "value": "Aqr",
+          "label": "Aquarius"
+        },
+        {
+          "value": "Psc",
+          "label": "Pisces"
+        }
+      ]
+    },
+    {
+      "name": "layout",
+      "type": "select",
+      "label": "Layout",
+      "default": "board",
+      "help": "Full bleed fills the whole cell with sky and drops every label, good as a wallpaper.",
+      "choices": [
+        {
+          "value": "board",
+          "label": "Chart and card"
+        },
+        {
+          "value": "chart",
+          "label": "Chart only"
+        },
+        {
+          "value": "bleed",
+          "label": "Full bleed, no text"
+        }
+      ]
+    },
+    {
+      "name": "sky",
+      "type": "select",
+      "label": "Sky",
+      "default": "night",
+      "overrides_look": "uses its own night sky, whatever the dashboard look",
+      "help": "Night is white on black, with the figures in colour. Chart is a printed atlas: black on white.",
+      "choices": [
+        {
+          "value": "night",
+          "label": "Night: white on black"
+        },
+        {
+          "value": "paper",
+          "label": "Chart: black on white"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "select",
+      "label": "Card",
+      "default": "night",
+      "overrides_look": "colours its card itself, whatever the dashboard look",
+      "show_if": {
+        "layout": {
+          "not": "bleed"
+        }
+      },
+      "choices": [
+        {
+          "value": "night",
+          "label": "Black card, white type"
+        },
+        {
+          "value": "blue",
+          "label": "Pale blue card, blue type"
+        },
+        {
+          "value": "paper",
+          "label": "White card, black type"
+        }
+      ]
+    },
+    {
+      "name": "mag",
+      "type": "select",
+      "label": "Faintest stars",
+      "default": "5.0",
+      "advanced": true,
+      "help": "Higher shows more stars. On a small panel 4.5 stays legible; 6.0 is roughly the naked-eye limit.",
+      "choices": [
+        {
+          "value": "4.0",
+          "label": "Mag 4.0: bright only"
+        },
+        {
+          "value": "4.5",
+          "label": "Mag 4.5"
+        },
+        {
+          "value": "5.0",
+          "label": "Mag 5.0"
+        },
+        {
+          "value": "5.5",
+          "label": "Mag 5.5"
+        },
+        {
+          "value": "6.0",
+          "label": "Mag 6.0: naked-eye limit"
+        }
+      ]
+    },
+    {
+      "name": "show_lines",
+      "type": "boolean",
+      "label": "Constellation figures",
+      "default": true,
+      "advanced": true
+    },
+    {
+      "name": "show_labels",
+      "type": "boolean",
+      "label": "Constellation names",
+      "default": true,
+      "advanced": true
+    },
+    {
+      "name": "show_star_names",
+      "type": "boolean",
+      "label": "Star names",
+      "default": true,
+      "advanced": true,
+      "help": "The brightest stars, by name."
+    },
+    {
+      "name": "show_planets",
+      "type": "boolean",
+      "label": "Planets",
+      "default": true,
+      "advanced": true
+    },
+    {
+      "name": "show_milky_way",
+      "type": "boolean",
+      "label": "Milky Way",
+      "default": true,
+      "advanced": true
+    },
+    {
+      "name": "show_boundary",
+      "type": "boolean",
+      "label": "Boundary of the zodiac constellation",
+      "default": true,
+      "advanced": true,
+      "show_if": {
+        "mode": "sign"
+      }
+    }
+  ],
+  "fragments": [
+    {
+      "id": "full",
+      "label": "Chart and card",
+      "w": 420,
+      "h": 240,
+      "icon": "ph-star-four"
+    },
+    {
+      "id": "chart",
+      "label": "Chart only",
+      "w": 240,
+      "h": 240,
+      "icon": "ph-circle"
+    },
+    {
+      "id": "bleed",
+      "label": "Full bleed, no text",
+      "w": 320,
+      "h": 200,
+      "icon": "ph-sparkle"
+    }
+  ],
+  "data_schema": {
+    "fields": [
+      {
+        "name": "label",
+        "type": "str",
+        "label": "Location"
+      },
+      {
+        "name": "time",
+        "type": "str",
+        "label": "Chart time"
+      },
+      {
+        "name": "season",
+        "type": "str",
+        "label": "Season"
+      },
+      {
+        "name": "hot",
+        "type": "str",
+        "label": "Highlighted constellation"
+      },
+      {
+        "name": "moon_phase",
+        "type": "str",
+        "label": "Moon phase"
+      },
+      {
+        "name": "moon_illum",
+        "type": "num",
+        "label": "Moon illuminated (%)"
+      },
+      {
+        "name": "star_count",
+        "type": "num",
+        "label": "Stars in the chart"
+      },
+      {
+        "name": "planets_up",
+        "type": "num",
+        "label": "Naked-eye planets up"
+      }
+    ],
+    "sample": {
+      "label": "Potsdam",
+      "lat": 52.4,
+      "lon": 13.06,
+      "when": "2026-12-28T22:00",
+      "time": "22:00",
+      "date": "2026-12-28",
+      "hour": 22,
+      "is_now": false,
+      "mode": "sky",
+      "season": "winter",
+      "hot": {
+        "a": "Per",
+        "alt": 82.5,
+        "az": 176.0,
+        "dir": "S",
+        "up": true
+      },
+      "sun_alt": -51.9,
+      "twilight": "night",
+      "dark": true,
+      "moon": {
+        "illum": 0.7,
+        "waxing": false,
+        "phase": "wan_gibb",
+        "alt": 60.2,
+        "up": true,
+        "x": 212.4,
+        "y": -511.2,
+        "flip": false
+      },
+      "moon_phase": "wan_gibb",
+      "moon_illum": 70,
+      "mag": 5.0,
+      "view": "all",
+      "stars": [
+        [
+          22.8,
+          993.4,
+          -0.6
+        ],
+        [
+          693.1,
+          -466.5,
+          0.0
+        ],
+        [
+          221.6,
+          292.8,
+          0.0
+        ]
+      ],
+      "star_count": 811,
+      "lines": [
+        {
+          "a": "Per",
+          "d": "M0 -120L60 -60L-40 30"
+        },
+        {
+          "a": "And",
+          "d": "M-500 100L-300 200"
+        }
+      ],
+      "vertices": [
+        [
+          0,
+          -120
+        ],
+        [
+          60,
+          -60
+        ],
+        [
+          -40,
+          30
+        ]
+      ],
+      "hot_vertices": [
+        [
+          0,
+          -120
+        ],
+        [
+          60,
+          -60
+        ],
+        [
+          -40,
+          30
+        ]
+      ],
+      "labels": [
+        {
+          "a": "Per",
+          "t": "Perseus",
+          "x": 0.0,
+          "y": -20.0,
+          "alt": 82.5,
+          "hot": true
+        },
+        {
+          "a": "And",
+          "t": "Andromeda",
+          "x": -400.0,
+          "y": 150.0,
+          "alt": 50.1,
+          "hot": false
+        }
+      ],
+      "starnames": [
+        {
+          "t": "Mirfak",
+          "x": 12.0,
+          "y": -98.0,
+          "m": 1.79
+        }
+      ],
+      "planets": [
+        {
+          "n": "Jupiter",
+          "s": "♃",
+          "m": -2.2,
+          "x": 300.0,
+          "y": 420.0,
+          "alt": 24.1,
+          "lbl": true
+        }
+      ],
+      "planets_up": 3,
+      "planet_list": [
+        "Jupiter",
+        "Saturn",
+        "Mars"
+      ],
+      "sun": {},
+      "milky_way": "M0 0L100 100Z",
+      "milky_core": "M0 0L50 50Z"
+    }
+  }
+}
