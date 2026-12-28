@@ -1,8 +1,10 @@
 # Submission to the community catalog
 
-The widget is proposed for the Tesserae community catalog
-([dmellok/tesserae-widgets](https://github.com/dmellok/tesserae-widgets)) for
-version 0.1.4. Until the request is merged, the widget is not in the catalog.
+The widget was proposed for the Tesserae community catalog
+([dmellok/tesserae-widgets](https://github.com/dmellok/tesserae-widgets)) on
+28 December 2026: [pull request #268](https://github.com/dmellok/tesserae-widgets/pull/268),
+for version 0.1.4. The catalog's check passed. Until the request is merged,
+the widget is not in the catalog.
 
 ## What was done
 
