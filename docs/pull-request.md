@@ -3,7 +3,8 @@
 The widget was proposed for the Tesserae community catalog
 ([dmellok/tesserae-widgets](https://github.com/dmellok/tesserae-widgets)) on
 28 December 2026: [pull request #268](https://github.com/dmellok/tesserae-widgets/pull/268),
-for version 0.1.4. The catalog's check passed. Until the request is merged,
+for version 0.1.4 and updated to 0.1.5 on the same day. The catalog's check
+passed for both. Until the request is merged,
 the widget is not in the catalog.
 
 ## What was done
@@ -15,7 +16,7 @@ the widget is not in the catalog.
    [`catalog-entry.json`](catalog-entry.json):
 
    ```sh
-   curl -sL https://github.com/mattiri/tesserae-constellations/archive/refs/tags/v0.1.4.tar.gz \
+   curl -sL https://github.com/mattiri/tesserae-constellations/archive/refs/tags/v0.1.5.tar.gz \
      | shasum -a 256
    ```
 
