@@ -182,7 +182,7 @@ function card(d, t, locale) {
   const h = d.hot || {};
   const name = t(`const.${h.a}`, h.a);
   const meta = `${esc(d.label)} \u00b7 ${esc(dateLabel(d.date, locale))} \u00b7 ${esc(d.time)}`
-    + (d.is_now ? '' : '');
+    + (d.is_now ? '' : ` \u00b7 ${esc(t('nightly', 'nightly'))}`);
 
   let note;
   if (sign) {
@@ -193,6 +193,34 @@ function card(d, t, locale) {
     note = esc(t('below', 'Below the horizon at this hour'));
   }
   const guide = sign ? `<p class="hl-guide">${esc(t(`sign_guide.${h.a}`, ''))}</p>` : '';
+
+  /* The Moon as it is drawn in the chart, at card size, and the planets that
+     are up with their altitude. The zodiac view is an atlas: it has neither. */
+  const m = d.moon || {};
+  const planets = (d.planets || []).filter((p) => p.m < 4.0).slice(0, 4);
+  const glyph = `<svg class="mglyph${m.up ? '' : ' down'}" viewBox="-50 -50 100 100" aria-hidden="true">
+      <circle class="mg-disc" cx="0" cy="0" r="42"/>
+      <path class="mg-lit" d="${moonPath(42, m.illum, m.waxing, m.flip)}"/>
+    </svg>`;
+  const moonNote = m.up
+    ? esc(fmt(t('moon_up', '{pct} % lit, {alt}\u00b0 high'), { pct: d.moon_illum, alt: m.alt }))
+    : esc(fmt(t('moon_down', '{pct} % lit, below the horizon'), { pct: d.moon_illum }));
+  const planetRows = planets.length
+    ? planets.map((p) => `
+        <p class="prow"><span class="psym">${esc(p.s)}</span><span class="pnm">${esc(t(`planet.${p.n}`, p.n))}</span><span class="palt">${p.alt}\u00b0</span></p>`).join('')
+    : `<p class="pnone">${esc(t('no_planets', 'No planets above the horizon'))}</p>`;
+  const bodies = sign ? '' : `
+      <section class="bodies">
+        <div class="mblock">${glyph}
+          <div class="mtext">
+            <p class="mphase">${esc(t(`moon.${m.phase}`, m.phase))}</p>
+            <p class="mnote">${moonNote}</p>
+          </div>
+        </div>
+        <div class="plist">${planetRows}</div>
+      </section>`;
+
+  const fact = (label, value) => `<div class="fact"><p class="lab">${esc(label)}</p><p class="v">${esc(value)}</p></div>`;
 
   return `
     <aside class="panel"><div class="pbody">
@@ -208,9 +236,12 @@ function card(d, t, locale) {
         <p class="hl-note">${note}</p>
         ${guide}
       </section>
+      ${bodies}
       <div class="facts">
-        <div class="fact"><p class="lab">${esc(t('season', 'Season'))}</p><p class="v">${esc(t(`season.${d.season}`, d.season))}</p></div>
-        <div class="fact"><p class="lab">${esc(t('direction', 'Sky'))}</p><p class="v">${esc(t(`dir.${h.dir}`, h.dir))}</p></div>
+        ${fact(t('season', 'Season'), t(`season.${d.season}`, d.season))}
+        ${fact(t('direction', 'Direction'), t(`dir.${h.dir}`, h.dir))}
+        ${fact(t('sky_state', 'Sky'), sign ? '' : t(`twilight.${d.twilight}`, d.twilight))}
+        ${fact(t('stars', 'Stars'), sign ? '' : String(d.star_count))}
       </div>
       <div class="legend"><span class="sw"></span><span>${esc(t('legend', 'Highlighted figure'))}</span></div>
     </div></aside>`;
@@ -302,7 +333,7 @@ export default function render(shadow, ctx) {
       /* --u follows the card's OWN shape: a column is sized by its width and
          capped by its height, a strip under the chart the other way round. */
       .pbody {
-        --u: min(2.05cqw, 1.02cqh);
+        --u: min(1.95cqw, 0.97cqh);
         box-sizing: border-box;
         height: 100%; display: flex; flex-direction: column;
         padding: calc(var(--u) * 3) calc(var(--u) * 3.2) calc(var(--u) * 2.6);
@@ -312,21 +343,43 @@ export default function render(shadow, ctx) {
         letter-spacing: 0.14em; text-transform: uppercase; color: var(--p-muted);
       }
       .title {
-        margin: calc(var(--u) * 0.8) 0 0; font-size: calc(var(--u) * 7.4); font-weight: 800;
+        margin: calc(var(--u) * 0.8) 0 0; font-weight: 800;
+        /* never larger than the longest word allows in a narrow column, so
+           that a word is not broken in the middle */
+        font-size: min(calc(var(--u) * 7.4), 10.4cqw);
         line-height: 0.96; letter-spacing: -0.02em; color: var(--p-accent);
         display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+        overflow-wrap: normal;
       }
       .sub { margin: calc(var(--u) * 1.4) 0 0; font-size: calc(var(--u) * 2.6); font-weight: 700; line-height: 1.2; }
       .meta { margin: calc(var(--u) * 0.6) 0 0; font-size: calc(var(--u) * 2.2); font-weight: 700; color: var(--p-muted); }
       /* centred in the room the column leaves between the title and the facts */
       .hl { border-top: 4px solid var(--p-fg); border-bottom: 4px solid var(--p-fg); padding: calc(var(--u) * 2) 0; margin: auto 0; }
-      .hl-name { margin: calc(var(--u) * 0.8) 0 0; font-size: calc(var(--u) * 5.4); font-weight: 800; line-height: 1; overflow-wrap: anywhere; }
+      .hl-name { margin: calc(var(--u) * 0.8) 0 0; font-size: min(calc(var(--u) * 5.4), 9cqw); font-weight: 800; line-height: 1; overflow-wrap: normal; }
       .hl-note, .hl-guide { margin: calc(var(--u) * 1) 0 0; font-size: calc(var(--u) * 2.4); font-weight: 700; line-height: 1.25; }
       .hl-guide { color: var(--p-muted); }
+      /* the Moon and the planets, as the chart draws them */
+      .bodies { margin-top: calc(var(--u) * 2.6); }
+      .mblock { display: flex; align-items: center; gap: calc(var(--u) * 2.2); }
+      .mglyph { width: calc(var(--u) * 7.5); height: calc(var(--u) * 7.5); flex: 0 0 auto; }
+      .mglyph.down { opacity: 0.6; }
+      .mg-disc { fill: var(--p-moon, #404040); stroke: var(--p-fg); stroke-width: 4; }
+      .mg-lit { fill: var(--p-fg); }
+      .mtext { min-width: 0; }
+      .mphase { margin: 0; font-size: calc(var(--u) * 3.1); font-weight: 800; line-height: 1.08; }
+      .mnote { margin: calc(var(--u) * 0.5) 0 0; font-size: calc(var(--u) * 2.2); font-weight: 700; line-height: 1.2; color: var(--p-fg); }
+      .plist { margin-top: calc(var(--u) * 1.8); }
+      .prow { display: flex; align-items: baseline; gap: calc(var(--u) * 1.6); margin: 0; }
+      .prow + .prow { margin-top: calc(var(--u) * 0.7); }
+      .psym { font-size: calc(var(--u) * 3.2); line-height: 1; width: 1.25em; flex: 0 0 auto; text-align: center; }
+      .pnm { font-size: calc(var(--u) * 2.8); font-weight: 800; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .palt { font-size: calc(var(--u) * 2.4); font-weight: 700; font-variant-numeric: tabular-nums; }
+      .pnone { margin: 0; font-size: calc(var(--u) * 2.4); font-weight: 700; line-height: 1.2; }
+
       .facts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.4); margin-top: auto; padding-top: calc(var(--u) * 2.6); }
-      .fact { border: 4px solid var(--p-box); padding: calc(var(--u) * 1.4) calc(var(--u) * 1.6); min-width: 0; }
-      .fact .lab { color: var(--p-fg); }
-      .v { margin: calc(var(--u) * 0.7) 0 0; font-size: calc(var(--u) * 3.4); font-weight: 800; line-height: 1.05; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .fact { border: 4px solid var(--p-box); padding: calc(var(--u) * 1.2) calc(var(--u) * 1.5); min-width: 0; }
+      .fact .lab { color: var(--p-fg); font-size: calc(var(--u) * 1.75); }
+      .v { margin: calc(var(--u) * 0.6) 0 0; font-size: calc(var(--u) * 3.2); font-weight: 800; line-height: 1.05; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       .legend { display: flex; align-items: center; gap: calc(var(--u) * 1.2); margin-top: calc(var(--u) * 2); color: var(--p-fg); white-space: nowrap; }
       .sw { width: calc(var(--u) * 3.4); height: calc(var(--u) * 1.3); background: var(--p-accent); border: 3px solid var(--p-fg); flex: 0 0 auto; }
       .panel.night .sw { background: var(--c-hot); }
@@ -336,9 +389,9 @@ export default function render(shadow, ctx) {
          facts and the legend in a row under them. */
       @container panel (min-aspect-ratio: 8/5) {
         .pbody {
-          --u: min(1.25cqw, 2.5cqh);
+          --u: min(1.2cqw, 2.4cqh);
           display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-          grid-template-rows: minmax(0, 1fr) auto; column-gap: calc(var(--u) * 3);
+          grid-template-rows: minmax(0, 1fr) auto; column-gap: calc(var(--u) * 2.6);
           padding: calc(var(--u) * 2.4) calc(var(--u) * 3.2) calc(var(--u) * 3);
         }
         .p-head { grid-column: 1; grid-row: 1; min-height: 0; }
@@ -347,10 +400,23 @@ export default function render(shadow, ctx) {
           border: 0; border-left: 4px solid var(--p-fg); padding: 0 0 0 calc(var(--u) * 2); margin: 0;
         }
         .hl-guide { display: none; }
-        .facts { grid-column: 1 / 3; grid-row: 2; margin: 0; padding: 0; max-width: 62%; }
-        .legend { grid-column: 2 / 3; grid-row: 2; justify-self: end; align-self: center; margin: 0; }
-        .title { font-size: calc(var(--u) * 6.4); }
-        .hl-name { font-size: calc(var(--u) * 5); }
+        /* a strip too narrow for a third column: the boxes sit under the
+           title, the Moon and the planets under the highlighted constellation */
+        .facts { grid-column: 1; grid-row: 2; margin: 0; padding: 0; }
+        .bodies { grid-column: 2; grid-row: 2; align-self: center; margin: 0; min-width: 0; }
+        .legend { display: none; }
+        .title { font-size: min(calc(var(--u) * 6.4), 8.6cqw); }
+        .hl-name { font-size: min(calc(var(--u) * 4.6), 7.6cqw); }
+      }
+
+      /* Wide enough for a third column (the OpenPaper L): the Moon and the
+         planets get their own column and the highlighted constellation its
+         full height. */
+      @container panel (min-aspect-ratio: 11/5) {
+        .pbody { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); }
+        .hl { grid-column: 2; align-self: center; }
+        .bodies { grid-column: 3; grid-row: 1; align-self: center; padding-left: calc(var(--u) * 2); border-left: 4px solid var(--p-fg); }
+        .facts { grid-column: 1 / 4; grid-row: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); }
       }
 
       /* ---- small cells: the name over the chart's corner ---- */

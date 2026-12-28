@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5
+
+- The card shows what the chart draws: the Moon with its phase as a picture,
+  how much of it is lit and how high it stands; the planets that are up, with
+  their altitude; whether the sky is dark; and how many stars the chart holds.
+  A fixed hour is marked "nightly".
+- In a portrait cell the card lays these out in a third column beside the
+  highlighted constellation, with the four boxes underneath.
+
 ## 0.1.4
 
 - Colours are now the six inks of a Spectra 6 panel and its measured blends.

@@ -1,7 +1,7 @@
 {
   "tesserae_compat": "1.x",
   "name": "Constellations",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "kind": "widget",
   "description": "The constellations above you, drawn as a night chart with a card beside it: one constellation picked out in yellow, the Milky Way, the planets and the Moon, plus a zodiac constellation of the day on its own. Computed from a built-in catalogue, so it needs no API key and makes no network call.",
   "icon": "ph-star-four",
