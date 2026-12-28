@@ -22,8 +22,14 @@ BERLIN = {"latitude": 52.52, "longitude": 13.405, "label": "Berlin", "when": "22
 SYDNEY = {"latitude": -33.8688, "longitude": 151.2093, "label": "Sydney", "when": "22"}
 
 
+ZONE = "Europe/Berlin"   # the zone the server is told for the place
+
+
 def fetch(options=None) -> dict:
-    return server.fetch({**BERLIN, **(options or {})}, {"timezone": "Europe/Berlin"}, ctx={})
+    """A fixed hour is read in the place's zone, which the host passes as an
+    option; without it the widget falls back to the server's own zone, and
+    that is world time on a machine elsewhere."""
+    return server.fetch({**BERLIN, "timezone": ZONE, **(options or {})}, {}, ctx={})
 
 
 # ----- geometry -------------------------------------------------------
@@ -224,7 +230,7 @@ def test_planets_are_named_and_the_moon_is_drawn_with_its_real_phase():
 
 
 def test_southern_sky_flips_the_moon_and_the_season():
-    d = server.fetch(SYDNEY, {"timezone": "Australia/Sydney"}, ctx={})
+    d = server.fetch({**SYDNEY, "timezone": "Australia/Sydney"}, {}, ctx={})
     assert d["moon"]["flip"] is True
     assert d["season"] == "summer"
 
